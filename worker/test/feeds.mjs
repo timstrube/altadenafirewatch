@@ -5,6 +5,10 @@
 import assert from "node:assert/strict";
 import worker from "../src/worker.js";
 
+// The backend pauses between NWS retries; skip the waiting in tests.
+const realSetTimeout = globalThis.setTimeout;
+globalThis.setTimeout = (fn, ms, ...args) => realSetTimeout(fn, 0, ...args);
+
 // ---- Simulated responses ---------------------------------------------------
 const json = (body, status = 200) => async () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 const httpError = status => json({ error: "server error" }, status);
@@ -196,6 +200,61 @@ await check("NWS requests identify the site, not a personal email", async () => 
   await run({ nwsAltadena: async (url, init) => { ua = init.headers["User-Agent"]; return OK.nws(); } });
   assert.match(ua, /altaready\.info/);
   assert.doesNotMatch(ua, /@/);
+});
+
+
+// ---- NWS rate limits and retries ----
+// Answers with each response in turn, then repeats the last one; counts the calls.
+function sequenceOf(...handlers) {
+  const h = async (url, init) => { const f = handlers[Math.min(h.calls, handlers.length - 1)]; h.calls++; return f(url, init); };
+  h.calls = 0;
+  return h;
+}
+
+await check("NWS rate limit (429) once, then OK: retried, red flag state known", async () => {
+  const mountains = sequenceOf(httpError(429), RED_FLAG);
+  const s = await run({ nwsMountains: mountains });
+  assert.equal(mountains.calls, 2);
+  assert.equal(s.redflag.error, undefined);
+  assert.equal(s.redflag.active, true);
+  assert.equal(s.redflag.nearby, true);
+});
+
+await check("NWS rate limit on every attempt: unknown, with the reason recorded", async () => {
+  const mountains = sequenceOf(httpError(429));
+  const s = await run({ nwsMountains: mountains });
+  assert.equal(mountains.calls, 3);
+  assert.equal(s.redflag.error, true);
+  assert.equal(s.redflag.errorDetail, "HTTP 429 from api.weather.gov (sg_mountains)");
+});
+
+await check("NWS network error, then OK: retried", async () => {
+  const altadena = sequenceOf(networkError(), OK.nws);
+  const s = await run({ nwsAltadena: altadena });
+  assert.equal(altadena.calls, 2);
+  assert.equal(s.redflag.error, undefined);
+});
+
+await check("NWS 400 (bad request) is not retried: unknown, reason recorded", async () => {
+  const altadena = sequenceOf(httpError(400));
+  const s = await run({ nwsAltadena: altadena });
+  assert.equal(altadena.calls, 1);
+  assert.equal(s.redflag.error, true);
+  assert.match(s.redflag.errorDetail, /HTTP 400 .*altadena/);
+});
+
+await check("NWS answers 200 with no alert list, then a real list: retried", async () => {
+  const altadena = sequenceOf(json({ title: "Unexpected Problem" }), OK.nws);
+  const s = await run({ nwsAltadena: altadena });
+  assert.equal(altadena.calls, 2);
+  assert.equal(s.redflag.error, undefined);
+});
+
+await check("NWS points are sent with four decimal places", async () => {
+  const urls = [];
+  const capture = async url => { urls.push(url); return OK.nws(); };
+  await run({ nwsAltadena: capture, nwsMountains: capture });
+  assert.deepEqual(urls.map(u => new URL(u).searchParams.get("point")), ["34.1963,-118.1356", "34.2130,-118.0970"]);
 });
 
 console.log(`\nALL CHECKS PASSED (${passed}) — worker/src/worker.js`);

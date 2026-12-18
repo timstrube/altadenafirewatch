@@ -146,22 +146,51 @@ const REDFLAG_POINTS = [
   { lat: 34.2130,    lon: -118.0970,  label: "sg_mountains" }, // Angeles NF foothills just north of town
 ];
 
+// NWS rate-limits its API (the limit is not public), and shared servers such as
+// Cloudflare's hit it more often. A refused or failed request is retried after a
+// short pause before the red flag state is reported as unknown.
+const NWS_RETRY_DELAYS_MS = [2000, 5000];
+const NWS_HEADERS = {
+  "Accept": "application/geo+json",
+  // NWS asks for an identifying User-Agent with a contact (a website is accepted).
+  "User-Agent": "altaready.info (https://altaready.info)",
+};
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function getNwsAlerts(p) {
+  // NWS points are documented to four decimal places.
+  const url = `https://api.weather.gov/alerts/active?point=${p.lat.toFixed(4)},${p.lon.toFixed(4)}`;
+  let lastError;
+  for (let attempt = 0; attempt <= NWS_RETRY_DELAYS_MS.length; attempt++) {
+    if (attempt > 0) await sleep(NWS_RETRY_DELAYS_MS[attempt - 1]);
+    let res;
+    try {
+      res = await fetch(url, { headers: NWS_HEADERS, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    } catch (e) {
+      lastError = `${e.name === "TimeoutError" ? "timeout" : "network error"} (${p.label})`;
+      continue;
+    }
+    if (!res.ok) {
+      lastError = `HTTP ${res.status} from api.weather.gov (${p.label})`;
+      // Only a rate limit (429) or a server-side problem (5xx) is worth retrying.
+      if (res.status === 429 || res.status >= 500) continue;
+      break;
+    }
+    const data = await res.json().catch(() => null);
+    if (data && Array.isArray(data.features)) return data.features;
+    lastError = `no alert list from api.weather.gov (${p.label})`;
+  }
+  throw new Error(lastError);
+}
+
 async function getRedFlag() {
   let active = false, watch = false, nearby = false;
 
   try {
+    // Both points must answer properly; one failed point means the alert state is unknown.
     for (const p of REDFLAG_POINTS) {
-      const url = `https://api.weather.gov/alerts/active?point=${p.lat},${p.lon}`;
-      const data = await getJson(url, {
-        headers: {
-          "Accept": "application/geo+json",
-          // NWS asks for an identifying User-Agent with a contact (a website is accepted).
-          "User-Agent": "altaready.info (https://altaready.info)",
-        },
-      });
-      // Both points must answer properly; one failed point means the alert state is unknown.
-      if (!data || !Array.isArray(data.features)) throw new Error(`NWS returned no alert list for ${p.label}`);
-      const events = data.features.map(f => f && f.properties && f.properties.event);
+      const features = await getNwsAlerts(p);
+      const events = features.map(f => f && f.properties && f.properties.event);
 
       if (events.includes("Red Flag Warning")) {
         active = true;
@@ -174,7 +203,8 @@ async function getRedFlag() {
     return { active, watch, nearby };
   } catch (e) {
     console.log("NWS failed:", e.message);
-    return { active: false, watch: false, nearby: false, error: true };
+    // errorDetail is kept in the snapshot so a failure can be diagnosed later.
+    return { active: false, watch: false, nearby: false, error: true, errorDetail: e.message };
   }
 }
 
