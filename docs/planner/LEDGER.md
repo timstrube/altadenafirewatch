@@ -9,18 +9,18 @@ Last updated: December 24, 2026, by the T3 planner.
 ## Where things stand
 
 - **Website:** live and matching `main`.
-- **Backend:** live and identical to `worker/src/worker.js`, last deployed December 17.
+- **Backend:** live from the `backend-live` branch and identical to `worker/`, last deployed December 24.
 - **Merged, not deployed:** nothing.
 - **Tests on December 24:** page 34 of 34, backend 26 of 26.
 
 ## Candidates, in suggested order
 
-AR-1 is done. Tim picks the next item.
+AR-1 and AR-6 are done. Tim picks the next item.
 
 | Item | Status | Detail |
 | --- | --- | --- |
 | **AR-1:** run both test suites automatically on every pull request | Done, December 24, 2026 | The "Tests" check runs both suites on every pull request and every push to `main`. Shown red on a deliberately broken test and green on the final commit in PR #3. Recommended: Tim makes it a required check |
-| **AR-6:** a dependable way to deploy the backend | In progress: rules and settings merged; connection and test deploy by the lead planner | Proposed: connect the backend to GitHub through Cloudflare Workers Builds, deploying only from a separate `backend-live` branch, so merging to `main` still never deploys it and each deploy still needs Tim's yes. Tim does a one-time setup in the Cloudflare dashboard |
+| **AR-6:** a dependable way to deploy the backend | Done, December 24, 2026 | Cloudflare Workers Builds deploys the backend from the `backend-live` branch only. Merging to `main` never deploys it, and each move of `backend-live` needs Tim's yes (rules in [T3-PLANNER.md](T3-PLANNER.md), "Backend deploys"). Proven by a test deploy of the PR #4 merge: the build passed, and the next 15-minute update arrived with every source reporting |
 | **AR-2:** self-host the font | Ask Tim; small | Removes the page's last Google request, so it also loads if Google Fonts doesn't |
 | **AR-3:** a visitor's wrong device clock | Ask Tim; small | The page judges "older than 45 minutes" by the visitor's own clock, so a clock that's off can hide or falsely trigger the stale-data warning |
 | **AR-4:** turn on the backend's logs | Ask Tim; a Cloudflare setting | Makes the next source failure easier to diagnose |

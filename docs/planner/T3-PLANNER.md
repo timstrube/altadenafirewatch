@@ -117,7 +117,7 @@ Tim lets the planner merge, provided he is told about each merge and the relevan
 
 A merge only records the new backend code; the live backend doesn't change. After merging a backend change, tell Tim and the lead planner that it's ready to deploy. Until the deploy is confirmed, the ledger lists it under "Merged, not deployed".
 
-The backend deploys only when the `backend-live` branch moves. Cloudflare Workers Builds watches that branch and runs the deploy. Nobody runs `wrangler` by hand.
+The backend deploys only when the `backend-live` branch moves. Cloudflare Workers Builds watches that branch and runs the deploy. Nobody runs `wrangler` by hand. Preview builds for firewatch-api are off on purpose: the backend has no preview setup, so every pull request would show a false failure.
 
 **Rules**
 
