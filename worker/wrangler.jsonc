@@ -1,11 +1,14 @@
-// Settings for the data backend Worker ("firewatch-api").
-// This records how the live Worker is configured. It is NOT deployed
-// automatically: pushing to GitHub only deploys the website. The three
-// API keys are stored as Cloudflare secrets and never belong in this file.
+// Settings a backend deploy uses, for the data backend Worker ("firewatch-api").
+// The backend deploys only from the `backend-live` branch. `main` never deploys it.
+// The three API keys stay as Cloudflare secrets and survive a deploy.
+// They never go in this file.
 {
   "name": "firewatch-api",
   "main": "src/worker.js",
   "compatibility_date": "2026-07-28",
+  // These two match the live settings. They pin the workers.dev address the page reads from.
+  "workers_dev": true,
+  "preview_urls": false,
   "triggers": {
     "crons": ["*/15 * * * *"]
   },

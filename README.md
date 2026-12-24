@@ -70,7 +70,7 @@ The backend follows the same rule: a source that errors, times out, or answers w
 ## Deploying
 
 - **Website:** merging to `main` deploys `index.html` to altaready.info automatically, usually within a minute, through Cloudflare's GitHub connection. Pushes to other branches build a preview without touching the live site.
-- **Backend:** `worker/` is a record of the live `firewatch-api` Worker and is **not** deployed automatically. Changes to it are deployed separately and deliberately.
+- **Backend:** `worker/` is the live `firewatch-api` Worker. Merging to `main` does **not** deploy it. It deploys only when the `backend-live` branch is moved forward to a commit already on `main`, which needs Tim's yes each time. Cloudflare then builds and deploys it. See "Backend deploys" in [docs/planner/T3-PLANNER.md](docs/planner/T3-PLANNER.md).
 
 ## Testing
 
