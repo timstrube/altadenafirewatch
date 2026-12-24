@@ -32,6 +32,8 @@ jobs:
 
       # Chrome can't use its sandbox on these runners, so the page test launches it through this wrapper.
       - name: Page test (tests/fail-states.mjs)
+        # Runs even if the backend test failed, so both suites always report.
+        if: ${{ !cancelled() }}
         run: |
           printf '#!/bin/sh\nexec "%s" --no-sandbox "$@"\n' "$(command -v google-chrome)" > "$RUNNER_TEMP/chrome"
           chmod +x "$RUNNER_TEMP/chrome"
