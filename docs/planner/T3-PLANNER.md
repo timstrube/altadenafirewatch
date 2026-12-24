@@ -115,7 +115,7 @@ Tim lets the planner merge, provided he is told about each merge and the relevan
 
 ## Backend deploys
 
-A merge only records the new backend code; the live backend doesn't change. After merging a backend change, tell Tim and the lead planner that it's ready to deploy. Until the deploy is confirmed, the ledger lists it under "Merged, not deployed".
+A merge only records the new backend code; the live backend doesn't change. After merging a backend change, tell Tim and the lead planner that it's ready to deploy. Until the deploy is confirmed, the ledger lists it under "Merged, not deployed". Until AR-6 is done, a deploy means the lead planner walks Tim through Cloudflare's dashboard editor, one step at a time, then confirms that the live code matches the repo and the next update succeeds.
 
 ## Talking to Tim
 

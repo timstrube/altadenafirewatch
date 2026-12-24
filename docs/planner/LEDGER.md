@@ -20,6 +20,7 @@ Nothing is started. Tim picks.
 | Item | Status | Detail |
 | --- | --- | --- |
 | **AR-1:** run both test suites automatically on every pull request | In progress; PR open, workflow is being proven on a red and a green run | Merges go straight to the live site, and today the tests only run by hand. Free for a public repo |
+| **AR-6:** a dependable way to deploy the backend | Ask Tim | Proposed: connect the backend to GitHub through Cloudflare Workers Builds, deploying only from a separate `backend-live` branch, so merging to `main` still never deploys it and each deploy still needs Tim's yes. Tim does a one-time setup in the Cloudflare dashboard |
 | **AR-2:** self-host the font | Ask Tim; small | Removes the page's last Google request, so it also loads if Google Fonts doesn't |
 | **AR-3:** a visitor's wrong device clock | Ask Tim; small | The page judges "older than 45 minutes" by the visitor's own clock, so a clock that's off can hide or falsely trigger the stale-data warning |
 | **AR-4:** turn on the backend's logs | Ask Tim; a Cloudflare setting | Makes the next source failure easier to diagnose |
