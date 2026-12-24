@@ -123,11 +123,15 @@ The backend deploys only when the `backend-live` branch moves. Cloudflare Worker
 
 - `backend-live` only moves forward, to a commit that is already on `main`. Fast-forward only: never force-pushed, never committed to directly.
 - Every move needs Tim's yes for that deploy. Implementers and reviewers never push it.
-- After his yes, either the lead planner or the T3 planner may do it, so an urgent fix can go out from either place:
-  `git fetch origin && git push origin <reviewed main commit>:refs/heads/backend-live`
-- During a live alert (Red Flag Warning or evacuation), a backend fix for something wrong on the live page may go out, with Tim's yes.
+- After his yes, either the lead planner or the T3 planner may do it, so an urgent fix can go out from either place.
+- **Live alert:** check altaready.info right before the push. During a Red Flag Warning or evacuation, deploy only a fix for something wrong on the live page, with Tim's yes. Everything else waits.
 
-**Before** the push: the GitHub "Tests" check is green on that commit, and you've read `git diff origin/backend-live <commit> -- worker/`.
+**Before** the push, using the commit's full SHA throughout:
+
+1. `git fetch origin`, then `git merge-base --is-ancestor <SHA> origin/main`. Stop unless it succeeds: the commit must already be on `main`.
+2. The GitHub "Tests" check is green on that commit.
+3. You've read `git diff origin/backend-live <SHA> -- worker/`.
+4. Push that same commit: `git push origin <SHA>:refs/heads/backend-live`. A plain push only fast-forwards; never add `--force` or `+`.
 
 **After** the push:
 
@@ -135,7 +139,7 @@ The backend deploys only when the `backend-live` branch moves. Cloudflare Worker
 2. The next 15-minute update arrives with every source reporting, and altaready.info shows the new time.
 3. Tell Tim, and clear the item from "Merged, not deployed" in the ledger.
 
-**If it breaks something,** tell Tim at once. The quickest way back is Cloudflare's dashboard: Workers & Pages → firewatch-api → Deployments → Rollback, which Tim can do himself. Otherwise merge a revert, then move `backend-live` forward to it, with his yes.
+**If it breaks something,** tell Tim at once. The quickest way back is Cloudflare's dashboard: Workers & Pages → firewatch-api → Deployments → Rollback, which Tim can do himself. Otherwise merge a revert, then move `backend-live` forward to it, with his yes. After a dashboard rollback, record the restored version in the ledger. Before the next deploy, review the changes against that restored version and confirm the broken change was reverted or fixed.
 
 ## Talking to Tim
 
