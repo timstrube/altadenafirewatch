@@ -61,13 +61,15 @@ The backend follows the same rule: a source that errors, times out, or answers w
 |---|---|
 | `index.html` | The whole website: one self-contained page |
 | `wrangler.jsonc` | Settings for the website's Cloudflare Worker (`altaready`) |
-| `.assetsignore` | Files kept off the public site (this README, tests, backend code) |
+| `.assetsignore` | Files kept off the public site (this README, docs, tests, backend code) |
 | `tests/fail-states.mjs` | Automated checks of every normal and failure state |
 | `worker/` | The data backend (`firewatch-api`): its code and settings |
+| `AGENTS.md`, `CLAUDE.md` | Working rules for AI coding agents |
+| `docs/planner/` | How work is planned, and the list of what's next |
 
 ## Deploying
 
-- **Website:** pushing to `main` deploys `index.html` to altaready.info automatically, usually within a minute, through Cloudflare's GitHub connection. Pushes to other branches build a preview without touching the live site.
+- **Website:** merging to `main` deploys `index.html` to altaready.info automatically, usually within a minute, through Cloudflare's GitHub connection. Pushes to other branches build a preview without touching the live site.
 - **Backend:** `worker/` is a record of the live `firewatch-api` Worker and is **not** deployed automatically. Changes to it are deployed separately and deliberately.
 
 ## Testing
