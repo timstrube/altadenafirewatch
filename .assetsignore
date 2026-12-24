@@ -8,3 +8,5 @@ wrangler.jsonc
 tests
 worker
 CLAUDE.md
+AGENTS.md
+docs
