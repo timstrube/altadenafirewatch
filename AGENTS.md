@@ -30,6 +30,8 @@ node worker/test/feeds.mjs
 
 They need only Node 22+ and Google Chrome. There are no packages to install.
 
+GitHub also runs both suites on every pull request (the "Tests" check). It must be green on the PR's final commit.
+
 ## Public repo
 
 Everything here is public: code, docs, commit messages, pull requests and comments. Never include personal contact details, keys, secrets, or details of Tim's computers, clients or other projects. Commit with the GitHub noreply address, never a personal email.

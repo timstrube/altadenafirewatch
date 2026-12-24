@@ -79,6 +79,8 @@ Run these from the repo folder before pushing. Both need only Node 22+; the page
 - `node tests/fail-states.mjs`: every normal and failure state of the page
 - `node worker/test/feeds.mjs`: the backend, fed simulated errors from every data source
 
+GitHub also runs both automatically on every pull request and every push to `main` (the "Tests" check). It must be green on a pull request's final commit before it is merged.
+
 To preview a state by hand, add a debug parameter to the address, e.g. `altaready.info/?debug=critical`:
 
 | Parameter | Shows |
