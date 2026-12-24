@@ -91,7 +91,7 @@ Tim's other T3 Code projects use this Mac, and some of their tests are sensitive
 
 Tim lets the planner merge, provided he is told about each merge and the relevant changes in it. Merge only when **all** of these hold, and say in the PR what shows each one:
 
-1. **Tests:** both suites passed on the PR's final commit, and you saw the output. The Cloudflare preview build passed.
+1. **Tests:** both suites passed on the PR's final commit, and you saw the output. The GitHub "Tests" check is green on that same commit. The Cloudflare preview build passed.
 2. **Current:** the branch includes the latest `main`.
 3. **Review:** you read the whole diff. The independent review, where one is needed, has nothing open.
 4. **Nothing loosened:** no test was weakened, skipped or removed without a recorded reason you accept.
