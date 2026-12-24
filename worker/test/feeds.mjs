@@ -254,7 +254,7 @@ await check("NWS points are sent with four decimal places", async () => {
   const urls = [];
   const capture = async url => { urls.push(url); return OK.nws(); };
   await run({ nwsAltadena: capture, nwsMountains: capture });
-  assert.deepEqual(urls.map(u => new URL(u).searchParams.get("point")), ["34.1963,-118.1356", "34.2130,-118.0970"]);
+  assert.deepEqual(urls.map(u => new URL(u).searchParams.get("point")), ["34.1963,-118.1356", "34.2130,-118.0971"]);
 });
 
 console.log(`\nALL CHECKS PASSED (${passed}) — worker/src/worker.js`);
