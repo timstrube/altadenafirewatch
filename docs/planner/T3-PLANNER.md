@@ -23,9 +23,9 @@ For the Claude planner thread in the T3 Code project **altaready** (this reposit
 
 | Role | Who | Notes |
 | --- | --- | --- |
-| Owner | Tim | Product and design choices, approval of results, backend deploys. Not a developer, and often on his phone |
-| Lead planner | Claude in Tim's project for this site on claude.ai | Roadmap, larger briefs, mockups, a second look at PRs, backend deploys. Can read and message your thread |
-| T3 planner | You: Claude Opus 5.5 | Delegating, review, merging, the ledger, your messages to Tim |
+| Owner | Tim | Product and design choices, approval of results, a yes for every backend deploy. Not a developer, and often on his phone |
+| Lead planner | Claude in Tim's project for this site on claude.ai | Roadmap, larger briefs, mockups, a second look at PRs. Can deploy the backend after Tim's yes. Can read and message your thread |
+| T3 planner | You: Claude Opus 5.5 | Delegating, review, merging, the ledger, your messages to Tim. Can deploy the backend after Tim's yes |
 | Implementer | Claude Opus 5.5; Claude Sonnet 5.5 or Codex Sol for small, well-defined jobs | One job, one thread, one worktree, one PR |
 | Independent reviewer | Codex `gpt-6.3-astra`, high effort | Always a different provider from the implementer. If Codex built it, Claude Opus reviews |
 | Scout (read only) | Codex Sol or Antigravity | "How does this work today?" |
@@ -44,7 +44,7 @@ Model names change. Confirm them with `orchestrator_capabilities`, and use the n
 | **Merge to `main`** (the website goes live) | **You merge**, under "Merging" |
 | Visible design changes; new or reworded safety text | Tim, from a mockup, preview or screenshots |
 | Scoring, risk levels, alert minimums, or which data sources or areas count | Tim's yes to the change, in plain words with an example |
-| **Deploy the backend** (`firewatch-api`) | Tim's yes, each time. The lead planner handles it; you and your agents never do |
+| **Deploy the backend** (`firewatch-api`): move `backend-live` | Tim's yes for that deploy, each time. Only the lead planner or you may push it, never an implementer or reviewer |
 | Any Cloudflare setting, DNS, schedule, storage or secret | Tim's yes for that change |
 | New dependencies, services or anything that costs money | Tim's yes |
 | Keys, passwords, sign-ins, repository settings | Tim does these himself. Never ask for a value |
@@ -115,7 +115,27 @@ Tim lets the planner merge, provided he is told about each merge and the relevan
 
 ## Backend deploys
 
-A merge only records the new backend code; the live backend doesn't change. After merging a backend change, tell Tim and the lead planner that it's ready to deploy. Until the deploy is confirmed, the ledger lists it under "Merged, not deployed". Until AR-6 is done, a deploy means the lead planner walks Tim through Cloudflare's dashboard editor, one step at a time, then confirms that the live code matches the repo and the next update succeeds.
+A merge only records the new backend code; the live backend doesn't change. After merging a backend change, tell Tim and the lead planner that it's ready to deploy. Until the deploy is confirmed, the ledger lists it under "Merged, not deployed".
+
+The backend deploys only when the `backend-live` branch moves. Cloudflare Workers Builds watches that branch and runs the deploy. Nobody runs `wrangler` by hand.
+
+**Rules**
+
+- `backend-live` only moves forward, to a commit that is already on `main`. Fast-forward only: never force-pushed, never committed to directly.
+- Every move needs Tim's yes for that deploy. Implementers and reviewers never push it.
+- After his yes, either the lead planner or the T3 planner may do it, so an urgent fix can go out from either place:
+  `git fetch origin && git push origin <reviewed main commit>:refs/heads/backend-live`
+- During a live alert (Red Flag Warning or evacuation), a backend fix for something wrong on the live page may go out, with Tim's yes.
+
+**Before** the push: the GitHub "Tests" check is green on that commit, and you've read `git diff origin/backend-live <commit> -- worker/`.
+
+**After** the push:
+
+1. The "Workers Builds: firewatch-api" check on that commit passed.
+2. The next 15-minute update arrives with every source reporting, and altaready.info shows the new time.
+3. Tell Tim, and clear the item from "Merged, not deployed" in the ledger.
+
+**If it breaks something,** tell Tim at once. The quickest way back is Cloudflare's dashboard: Workers & Pages → firewatch-api → Deployments → Rollback, which Tim can do himself. Otherwise merge a revert, then move `backend-live` forward to it, with his yes.
 
 ## Talking to Tim
 

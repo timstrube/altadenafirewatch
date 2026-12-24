@@ -16,7 +16,8 @@ Missing or failed data must never look like an all-clear, either on the page or 
 ## Deploying
 
 - **Merging to `main` puts the website live** on altaready.info through Cloudflare Workers Builds, usually within a minute. Other branches only build a preview.
-- `worker/` is the data backend (firewatch-api). It is NOT deployed by a merge. Never deploy it, and never run `wrangler` at all. Backend deploys need Tim's yes each time and go through the lead planner.
+- `worker/` is the data backend (firewatch-api). It is NOT deployed by a merge. Never deploy it, and never run `wrangler` at all; Cloudflare runs it.
+- The backend deploys only when the `backend-live` branch moves, and each move needs Tim's yes. Only a planner moves it, and only forward to a commit already on `main`. Implementers and reviewers never push it. Full rules: "Backend deploys" in [docs/planner/T3-PLANNER.md](docs/planner/T3-PLANNER.md).
 - **Every file in this repo is published on the website unless `.assetsignore` lists it.** When you add a file or folder that isn't part of the page, add it there in the same change.
 
 ## Before every push that touches `index.html` or `worker/`
